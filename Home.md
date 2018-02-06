@@ -75,3 +75,47 @@
         }
     }
 
+**Server端**
+
+    import java.io.BufferedReader;
+    import java.io.IOException;
+    import java.io.InputStreamReader;
+    import java.io.PrintWriter;
+    import java.net.ServerSocket;
+    import java.net.Socket;
+
+    public class Server {
+	    public static void main(String[] args){
+		ServerSocket serverSocket = null;
+		Socket socket = null;
+		try {
+			// 创建本地指定端口的监听，如端口冲突则抛出SocketException，
+			// 其他网络IO方面的异常则抛出IOException
+			serverSocket = new ServerSocket(9527);
+			// 接受客户端建立连接的请求，并返回Socket对象，以便和客户端进行交互，交互的方式和客户端相同，
+			// 也是通过Socket.getInputStream和Socket.getOutputStream来进行读写操作，此方法会一直阻
+			// 塞到有客户端发送建立连接的请求，如果希望此方法最多阻塞一定的时间，则要在创建ServerSocket后
+			// 调用其setSoTimeout(以毫秒为单位的超时时间)
+			socket = serverSocket.accept();
+			BufferedReader input = new BufferedReader(new InputStreamReader(socket.getInputStream(), "UTF-8"));
+			String clientInputStr = input.readLine();
+			System.out.println("客户端发送："+clientInputStr);
+			PrintWriter out = new PrintWriter(socket.getOutputStream());
+			out.println("hello too");
+			out.close();
+			input.close();
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			if(socket != null){
+				try {
+					socket.close();
+				} catch (IOException e) {
+					socket = null;
+					System.out.println("服务端 finally 异常:" + e.getMessage());
+				}
+			}
+		}
+	    }
+    }
+
